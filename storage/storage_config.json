@@ -1,0 +1,14 @@
+{
+  "log-level": "DEBUG",
+  "data-dir": "/data",
+  "listen-ip": "0.0.0.0",
+  "listen-port": 8080,
+  "storage-quota": 21474836480,
+  "block-ttl": "100y",
+  "block-mi": "100y",
+  "relay-server": true,
+  "autonat-server": true,
+  "mix-enabled": true,
+  "metrics": false,
+  "bootstrap-node": []
+}
