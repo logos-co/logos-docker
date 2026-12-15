@@ -90,7 +90,11 @@ def moduleParams() {
   def common = [
     string(name: 'IMAGE_TAG',           description: 'Custom image tag.',                              defaultValue: ''),
     string(name: 'OPENMETRICS_VERSION', description: 'Openmetrics module version. Empty to exclude.',  defaultValue: lastParam('OPENMETRICS_VERSION', '0.1.1')),
-    string(name: 'MODULES_REPO',        description: 'Module catalog. Empty for default.',             defaultValue: ''),
+    choice(name: 'MODULES_REPO',        description: 'Module catalog. Empty for Dockerfile default.', choices: [
+      '',
+      'https://raw.githubusercontent.com/logos-co/logos-modules-dev/refs/heads/main/logos-repo.json',
+      'https://raw.githubusercontent.com/logos-co/logos-modules-release/refs/heads/main/logos-repo.json',
+    ]),
   ]
   switch (module()) {
     case 'delivery':
