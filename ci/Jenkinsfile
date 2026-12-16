@@ -101,7 +101,7 @@ def moduleParams() {
     case 'delivery':
       return common + [
         string(name: 'DELIVERY_VERSION',   description: 'Delivery module version.',                                    defaultValue: lastParam('DELIVERY_VERSION', '0.4.2')),
-        // string(name: 'RLN_VERSION',        description: 'RLN module version (before 0.4.0-rc.2). Empty to exclude.',   defaultValue: lastParam('RLN_VERSION', '')),
+        string(name: 'RLN_VERSION',        description: 'RLN module version (before 0.4.0-rc.2). Empty to exclude.',   defaultValue: lastParam('RLN_VERSION', '')),
         string(name: 'RLN_MODULE_VERSION', description: 'RLN module version (0.4.0-rc.2+). Empty to exclude.',         defaultValue: lastParam('RLN_MODULE_VERSION', '')),
         string(name: 'RLN_LEZ_MODULE_VERSION',                description: 'rln_lez_module pin. Ignored without RLN_MODULE_VERSION.',                     defaultValue: lastParam('RLN_LEZ_MODULE_VERSION', '')),
         string(name: 'MEMBERSHIP_ALLOCATION_CLIENT_VERSION',  description: 'membership_allocation_client pin. Ignored without RLN_MODULE_VERSION.',       defaultValue: lastParam('MEMBERSHIP_ALLOCATION_CLIENT_VERSION', '')),
@@ -119,8 +119,8 @@ def moduleParams() {
       return common + [
         string(name: 'DELIVERY_VERSION',                      description: 'Delivery module version.',                defaultValue: lastParam('DELIVERY_VERSION', '0.4.2')),
         string(name: 'STORAGE_VERSION',                       description: 'Storage module version.',                 defaultValue: lastParam('STORAGE_VERSION', '3.2.0')),
-        // string(name: 'BLOCKCHAIN_VERSION',                    description: 'Blockchain module version.',              defaultValue: lastParam('BLOCKCHAIN_VERSION', '')),
-        // string(name: 'RLN_VERSION',                           description: 'RLN module version (before 0.4.0-rc.2).', defaultValue: lastParam('RLN_VERSION', '')),
+        string(name: 'BLOCKCHAIN_VERSION',                    description: 'Blockchain module version.',              defaultValue: lastParam('BLOCKCHAIN_VERSION', '')),
+        string(name: 'RLN_VERSION',                           description: 'RLN module version (before 0.4.0-rc.2).', defaultValue: lastParam('RLN_VERSION', '')),
         string(name: 'RLN_MODULE_VERSION',                    description: 'RLN module version (0.4.0-rc.2+).',       defaultValue: lastParam('RLN_MODULE_VERSION', '0.20.2')),
         string(name: 'RLN_LEZ_MODULE_VERSION',                description: 'rln_lez_module pin.',                     defaultValue: lastParam('RLN_LEZ_MODULE_VERSION', '6.3.1')),
         string(name: 'MEMBERSHIP_ALLOCATION_CLIENT_VERSION',  description: 'membership_allocation_client pin.',       defaultValue: lastParam('MEMBERSHIP_ALLOCATION_CLIENT_VERSION', '0.3.4')),
