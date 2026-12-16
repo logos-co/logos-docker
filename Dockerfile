@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl netcat-openbsd && rm -rf /var/lib/apt/lists/*
 
-ARG LOGOSCTL_VERSION=0.3.0
+ARG LOGOSCTL_VERSION=0.3.2
 ARG TARGETARCH
 RUN case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
         amd64) arch=x86_64 ;; \
@@ -27,10 +27,10 @@ COPY --chown=ubuntu:ubuntu config.yaml /tmp/config.yaml
 COPY --chown=ubuntu:ubuntu storage/storage_config.json /conf/storage_config.json
 RUN logosctl daemon config set /tmp/config.yaml && rm /tmp/config.yaml
 
-ARG DELIVERY_VERSION=0.2.1
-ARG STORAGE_VERSION=2.1.3
+ARG DELIVERY_VERSION=0.4.2
+ARG STORAGE_VERSION=3.2.0
 ARG BLOCKCHAIN_VERSION=0.2.4
-ARG OPENMETRICS_VERSION=0.1.1
+ARG OPENMETRICS_VERSION=0.1.3
 ARG RLN_VERSION
 ARG RLN_MODULE_VERSION
 ARG RLN_LEZ_MODULE_VERSION

@@ -88,8 +88,9 @@ def deployTag() { return "deploy-${module()}-${fleet()}" }
 
 def moduleParams() {
   def common = [
-    string(name: 'IMAGE_TAG',           description: 'Custom image tag.',                              defaultValue: ''),
-    string(name: 'OPENMETRICS_VERSION', description: 'Openmetrics module version. Empty to exclude.',  defaultValue: lastParam('OPENMETRICS_VERSION', '0.1.1')),
+    string(name: 'IMAGE_TAG',           description: 'Custom image tag.',                             defaultValue: ''),
+    string(name: 'OPENMETRICS_VERSION', description: 'Openmetrics module version. Empty to exclude.', defaultValue: lastParam('OPENMETRICS_VERSION', '0.1.3')),
+    string(name: 'LOGOSCTL_VERSION',    description: 'logosctl release version',                      defaultValue: '0.3.2'),
     choice(name: 'MODULES_REPO',        description: 'Module catalog. Empty for Dockerfile default.', choices: [
       '',
       'https://raw.githubusercontent.com/logos-co/logos-modules-dev/refs/heads/main/logos-repo.json',
@@ -99,8 +100,8 @@ def moduleParams() {
   switch (module()) {
     case 'delivery':
       return common + [
-        string(name: 'DELIVERY_VERSION',   description: 'Delivery module version.',                                    defaultValue: lastParam('DELIVERY_VERSION', '0.3.0')),
-        string(name: 'RLN_VERSION',        description: 'RLN module version (before 0.4.0-rc.2). Empty to exclude.',   defaultValue: lastParam('RLN_VERSION', '')),
+        string(name: 'DELIVERY_VERSION',   description: 'Delivery module version.',                                    defaultValue: lastParam('DELIVERY_VERSION', '0.4.2')),
+        // string(name: 'RLN_VERSION',        description: 'RLN module version (before 0.4.0-rc.2). Empty to exclude.',   defaultValue: lastParam('RLN_VERSION', '')),
         string(name: 'RLN_MODULE_VERSION', description: 'RLN module version (0.4.0-rc.2+). Empty to exclude.',         defaultValue: lastParam('RLN_MODULE_VERSION', '')),
         string(name: 'RLN_LEZ_MODULE_VERSION',                description: 'rln_lez_module pin. Ignored without RLN_MODULE_VERSION.',                     defaultValue: lastParam('RLN_LEZ_MODULE_VERSION', '')),
         string(name: 'MEMBERSHIP_ALLOCATION_CLIENT_VERSION',  description: 'membership_allocation_client pin. Ignored without RLN_MODULE_VERSION.',       defaultValue: lastParam('MEMBERSHIP_ALLOCATION_CLIENT_VERSION', '')),
@@ -108,7 +109,7 @@ def moduleParams() {
       ]
     case 'storage':
       return common + [
-        string(name: 'STORAGE_VERSION', description: 'Storage module version.',    defaultValue: lastParam('STORAGE_VERSION', '2.1.3')),
+        string(name: 'STORAGE_VERSION', description: 'Storage module version.',    defaultValue: lastParam('STORAGE_VERSION', '3.2.0')),
       ]
     case 'blockchain':
       return common + [
@@ -116,14 +117,14 @@ def moduleParams() {
       ]
     default:
       return common + [
-        string(name: 'DELIVERY_VERSION',   description: 'Delivery module version.',   defaultValue: lastParam('DELIVERY_VERSION', '0.3.0')),
-        string(name: 'STORAGE_VERSION',    description: 'Storage module version.',    defaultValue: lastParam('STORAGE_VERSION', '2.1.3')),
-        string(name: 'BLOCKCHAIN_VERSION', description: 'Blockchain module version.', defaultValue: lastParam('BLOCKCHAIN_VERSION', '0.2.4')),
-        string(name: 'RLN_VERSION',        description: 'RLN module version (before 0.4.0-rc.2).',   defaultValue: lastParam('RLN_VERSION', '')),
-        string(name: 'RLN_MODULE_VERSION', description: 'RLN module version (0.4.0-rc.2+).',         defaultValue: lastParam('RLN_MODULE_VERSION', '')),
-        string(name: 'RLN_LEZ_MODULE_VERSION',                description: 'rln_lez_module pin.',                     defaultValue: lastParam('RLN_LEZ_MODULE_VERSION', '')),
-        string(name: 'MEMBERSHIP_ALLOCATION_CLIENT_VERSION',  description: 'membership_allocation_client pin.',       defaultValue: lastParam('MEMBERSHIP_ALLOCATION_CLIENT_VERSION', '')),
-        string(name: 'LIBP2P_VERSION',    description: 'libp2p module version.',     defaultValue: lastParam('LIBP2P_VERSION', '')),
+        string(name: 'DELIVERY_VERSION',                      description: 'Delivery module version.',                defaultValue: lastParam('DELIVERY_VERSION', '0.4.2')),
+        string(name: 'STORAGE_VERSION',                       description: 'Storage module version.',                 defaultValue: lastParam('STORAGE_VERSION', '3.2.0')),
+        // string(name: 'BLOCKCHAIN_VERSION',                    description: 'Blockchain module version.',              defaultValue: lastParam('BLOCKCHAIN_VERSION', '')),
+        // string(name: 'RLN_VERSION',                           description: 'RLN module version (before 0.4.0-rc.2).', defaultValue: lastParam('RLN_VERSION', '')),
+        string(name: 'RLN_MODULE_VERSION',                    description: 'RLN module version (0.4.0-rc.2+).',       defaultValue: lastParam('RLN_MODULE_VERSION', '0.20.2')),
+        string(name: 'RLN_LEZ_MODULE_VERSION',                description: 'rln_lez_module pin.',                     defaultValue: lastParam('RLN_LEZ_MODULE_VERSION', '6.3.1')),
+        string(name: 'MEMBERSHIP_ALLOCATION_CLIENT_VERSION',  description: 'membership_allocation_client pin.',       defaultValue: lastParam('MEMBERSHIP_ALLOCATION_CLIENT_VERSION', '0.3.4')),
+        string(name: 'LIBP2P_VERSION',                        description: 'libp2p module version.',                  defaultValue: lastParam('LIBP2P_VERSION', '1.1.2')),
       ]
   }
 }
@@ -131,6 +132,16 @@ def moduleParams() {
 def buildArgs() {
   def args = "--label=build='${env.BUILD_URL}' --label=commit='${git.commit()}' "
 
+  // Empty defaults to Dockerfile
+  ['LOGOSCTL_VERSION', 'RLN_VERSION', 'LIBP2P_VERSION'].each {
+    def value = params[it]?.trim()
+    if (value) {
+      args += "--build-arg ${it}='${value}' "
+      args += "--label=${it.replace('_VERSION','').toLowerCase()}='${value}' "
+    }
+  }
+
+  // Empty disables the module
   ['DELIVERY_VERSION', 'STORAGE_VERSION', 'BLOCKCHAIN_VERSION', 'OPENMETRICS_VERSION'].each {
     def val = params[it]?.trim() ?: ''
     args += "--build-arg ${it}='${val}' "
@@ -139,27 +150,16 @@ def buildArgs() {
     }
   }
 
-  if (params.RLN_VERSION?.trim()) {
-    args += "--build-arg RLN_VERSION='${params.RLN_VERSION}' "
-    args += "--label=rln='${params.RLN_VERSION}' "
-  }
   if (params.RLN_MODULE_VERSION?.trim()) {
-    [
-      RLN_MODULE_VERSION: 'rln_module',
-      RLN_LEZ_MODULE_VERSION: 'rln_lez_module',
-      MEMBERSHIP_ALLOCATION_CLIENT_VERSION: 'membership_allocation_client',
-    ].each { arg, label ->
-      def value = params[arg]?.trim()
+    ['RLN_MODULE_VERSION', 'RLN_LEZ_MODULE_VERSION', 'MEMBERSHIP_ALLOCATION_CLIENT_VERSION'].each {
+      def value = params[it]?.trim()
       if (value) {
-        args += "--build-arg ${arg}='${value}' "
-        args += "--label=${label}='${value}' "
+        args += "--build-arg ${it}='${value}' "
+        args += "--label=${it.replace('_VERSION','').toLowerCase()}='${value}' "
       }
     }
   }
-  if (params.LIBP2P_VERSION?.trim()) {
-    args += "--build-arg LIBP2P_VERSION='${params.LIBP2P_VERSION}' "
-    args += "--label=libp2p='${params.LIBP2P_VERSION}' "
-  }
+
   if (params.MODULES_REPO?.trim()) {
     args += "--build-arg MODULES_REPO='${params.MODULES_REPO}' "
   }
